@@ -236,6 +236,7 @@ function perimInfo(label){
   let m;
   if(m=s.match(/^(?:□|[LT])-(\d+(?:\.\d+)?)×(\d+(?:\.\d+)?)/)) return {v:2*(+m[1]+ +m[2])/1000,f:`（${m[1]}＋${m[2]}）×2`};
   if(m=s.match(/^FB-?(\d+)/)) return {v:2*(+m[1])/1000,f:`${m[1]}×2（板の両面）`};
+  if(m=s.match(/^H-(\d+(?:\.\d+)?)×(\d+(?:\.\d+)?)/)) return {v:(2*m[1]+4*m[2])/1000,f:`${m[1]}×2＋${m[2]}×4（ウェブの両面とフランジの両面）`};
   return null;
 }
 // 不明な入力値の確認事項（計算しない記号）
@@ -251,7 +252,7 @@ const INPUT_CHECK={
   "大和新倉/23":'ささら桁 [-150x75 の長さ（3,410・2,090 など）、踏み板 PL-150x15x15 L=750 の枚数、手すり 32φ・19φ の本数と長さを確かめて入れる'
 };
 // 段階1の設定値が当てはまっても、形が違うので段階2の形で置き換える記号
-const RE2=new Set(["鶴瀬市街地住宅/15","鶴瀬市街地住宅/17","鶴瀬市街地住宅/18","鶴瀬市街地住宅/30","鶴瀬市街地住宅/31","大和新倉/12","大和新倉/13","大和新倉/14","大和新倉/15","大和新倉/16","大和新倉/17"]);
+const RE2=new Set(["鶴瀬市街地住宅/15","鶴瀬市街地住宅/17","鶴瀬市街地住宅/18","鶴瀬市街地住宅/30","鶴瀬市街地住宅/31","大和新倉/12","大和新倉/13","大和新倉/14","大和新倉/15","大和新倉/16","大和新倉/17","大和新倉/26"]);
 // 計算しない記号（段階1の手摺の設定値に当たって数が出るが、鉄骨階段の形とは違う）
 const NOT_CALC=new Set(["大和新倉/23"]);
 
@@ -509,9 +510,20 @@ function unitStage2(it,P){
   case "鶴瀬市街地住宅/18": { const d=DIA('φ32 の径',32); const pl=PLs(/^PL-150×100/);
     const pa=pl?F('ベース板の幅',pl.a/1000,pl.t,{note:`部材の表記 ${pl.t.s}`}):M('ベース板の幅','m','ベース板の寸法'), pb=pl?F('ベース板の長さ',pl.b/1000,pl.t,{note:`部材の表記 ${pl.t.s}`}):M('ベース板の長さ','m','ベース板の寸法');
     return R([row("φ32 横",[d,mH('幅'),PI,1]),row("φ32 脚",[d,mV('高さ'),PI,2]),row("PL-150×100",[pa,pb,2])],"横棒＋脚2本＋ベース"); }
-  case "鶴瀬市街地住宅/20": {   // 格子フェンス：姿図の1枚を鋼製手すりとして見付×係数
+  case "鶴瀬市街地住宅/20": {   // 格子フェンス：姿図の1枚（見付×係数）×平面図の区間の数＋区間のつなぎ目の柱 H-100×50
     const W=maxv(hz(D)); const HD=vt(D).filter(d=>d.v>=500).sort((a,b)=>b.x0-a.x0)[0]; if(!W||!HD) return null; const c=railCoef(W);
-    return R([row("格子フェンス",[fH('幅',W),mm('高さ',HD),C('塗装係数',c,railWhy(c,W))])],`見付W×H×${c}（鋼製手すり）`); }
+    const pl=it.allT.find(t=>/平面図/.test(t.s)), cl=it.cell, K100=25.4/72*100; if(!pl||!cl) return null;
+    const pan=P.filter(p=>p.pts.length===5&&p.lw<0.7&&p.x0>=cl.x0&&p.x1<=cl.x1&&p.y0>=cl.y0&&p.y1<=pl.y1+12&&Math.abs(Math.hypot(p.x1-p.x0,p.y1-p.y0)*K100-W)<W*0.1);
+    if(pan.length<1) return null;
+    const near=(a,b)=>Math.min(...a.pts.flatMap(p=>b.pts.map(q=>Math.hypot(p[0]-q[0],p[1]-q[1]))))<8;
+    let joints=0; for(let i=0;i<pan.length;i++) for(let j=i+1;j<pan.length;j++) if(near(pan[i],pan[j])) joints++;
+    const box={page:it.page,box:[Math.min(...pan.map(p=>p.x0)),Math.min(...pan.map(p=>p.y0)),Math.max(...pan.map(p=>p.x1)),Math.max(...pan.map(p=>p.y1))],label:'平面図の区間'};
+    const fn=Object.assign(F('枚数',pan.length,null,{note:`平面図（1：100）で数えた区間の数（長さが姿図の幅 ${W} に合う区間）`,unit:'枚'}),{src:[box]});
+    const rows=[row(`格子フェンス ×${pan.length}`,[fH('幅',W),mm('高さ',HD),C('塗装係数',c,railWhy(c,W)),fn])];
+    const V=vt(D).filter(d=>d.x0<HD.x0-100), v950=V.find(d=>d.v===HD.v), v50=V.find(d=>d.v<100&&v950&&d.y0>v950.y0);
+    if(joints&&v950&&v50){ const fj=Object.assign(F('柱の本数',joints,null,{note:'平面図の区間と区間のつなぎ目の数',unit:'本'}),{src:[box]});
+      rows.push(row(`柱 H-100×50 ×${joints}`,[MP('H-100×50 の周長',/^H-100×50/),F('柱の高さ',(v950.v+v50.v)/1000,[v950,v50],{note:`断面図の寸法 ${v950.v}＋${v50.v}`}),fj])); }
+    return R(rows,`見付W×H×${c}（鋼製手すり）×枚数＋柱（H-100×50 の周長×高さ×本数）`); }
   case "鶴瀬市街地住宅/24": {   // 斜めの手すり：手すり子の両端の水平の長さを縮尺で測り、見付（水平の長さ×高さ）×2.16
     const HD=vt(D).filter(d=>d.v>=500).sort((a,b)=>b.x0-a.x0)[0]; if(!HD) return null; const sc=scaleV(HD,P); if(!sc) return null; const c=it.cell;
     const bal=P.filter(p=>p.pts.length===2&&Math.abs(p.x1-p.x0)<0.2&&p.y1-p.y0>30&&p.lw>=0.5&&p.lw<0.65&&p.x0>c.x0+60&&p.x1<c.x1&&p.y0>c.y0+28&&p.y1<c.y1-30);
@@ -582,9 +594,22 @@ function unitStage2(it,P){
     const spD=hz(D).filter(d=>d.v>=1500), sp=spD.length; const dwD=hz(D).find(d=>d.v>=500&&d.v<1000); const VD=vt(D).slice().sort((a,b)=>b.v-a.v); const Hm=VD[0], Hd=VD.find(d=>Hm&&d.v<Hm.v&&d.v>=1000);
     if(!sp||!dwD||!Hm||!Hd) return null;
     const p=MP('L-50×50 の周長',/^L-50×50/);
-    const Lt=F('全長',spD.reduce((a,d)=>a+d.v,0)/1000,spD,{note:`区画の幅の和 ${spD.map(d=>d.v).join('＋')}`}), np=F('柱の本数',sp+1,spD,{note:`区画 ${sp} つ＋1`,unit:'本'});
+    const Lt=F('全長',spD.reduce((a,d)=>a+d.v,0)/1000,spD,{note:`区画の幅の和 ${spD.map(d=>d.v).join('＋')}`});
+    const cl=it.cell, hpt=Hm.v/(25.4/72*50); const vl=cl?P.filter(p=>p.pts.length===2&&Math.abs(p.x1-p.x0)<0.2&&p.lw<0.7&&p.x0>=cl.x0&&p.x1<=cl.x1&&p.y0>=cl.y0&&p.y1<=cl.y1&&(p.y1-p.y0)>=0.9*hpt).map(p=>p.x0).sort((a,b)=>a-b):[];
+    let posts=0; vl.forEach((x,i)=>{ if(i===0||x-vl[i-1]>=4) posts++; });
+    if(posts<sp+1) return null;
+    const np=CNT('柱の本数',posts,`高さ ${Hm.v} の縦の線（L-50×50 の柱）の数。扉の脇の柱を含む`);
     const fd=mm('扉の幅',dwD), fh=mm('扉の高さ',Hd); const diag=F('扉の斜材の長さ',r2(Math.hypot(dwD.v,Hd.v/2)/1000),[dwD,Hd],{note:`扉の幅 ${dwD.v} と 扉の高さの半分 ${Hd.v/2} の斜辺（上下に1本ずつ）`});
     return R([row("横",[p,Lt,2]),row("縦",[p,mm('高さ',Hm),np]),row("扉 横",[p,fd,2]),row("扉 縦",[p,fh,2]),row("扉 FB-100",[MP('FB-100 の周長',/^FB-100/),fd,1]),row("扉 FB-50 斜め",[MP('FB-50 の周長',/^FB-50/),diag,2])],"L-50の周長×長さ（扉は斜材を含む）"); }
+  case "大和新倉/26": {   // 手摺：幅（1,900＋1,100）×左の高さ（1,000＋100）− 右下の欠き（610×段差）。右の上の 1,100 は壁際の手すり（40φ）の高さなので使わない
+    const B=hz(D).filter(d=>d.v>=1000).sort((a,b)=>b.y0-a.y0||a.x0-b.x0), yb=B.length?B[0].y0:0, BW=B.filter(d=>Math.abs(d.y0-yb)<2);
+    const L=vt(D).filter(d=>d.x0<it.cell.x0+80).sort((a,b)=>b.v-a.v), Rr=vt(D).filter(d=>d.x0>it.cell.x0+200);
+    const nt=hz(D).find(d=>d.v<1000&&d.y0<yb-2); if(BW.length<2||L.length<2||!nt) return null;
+    const h1=L[0], h2=L.find(d=>d!==h1&&d.v<h1.v); const rH=Rr.filter(d=>d.v<h1.v&&d.v>=500).sort((a,b)=>b.y0-a.y0)[0]; if(!h2||!rH) return null;
+    const W=BW.reduce((a,d)=>a+d.v,0), c=railCoef(W);
+    const fw=F('幅',W/1000,BW,{note:`図の寸法 ${BW.map(d=>d.v).join('＋')}`}), fh=F('高さ',(h1.v+h2.v)/1000,[h1,h2],{note:`左の寸法 ${h1.v}＋${h2.v}（右の上の ${Rr.map(d=>d.v).sort((a,b)=>b-a)[0]} は壁際の手すりの高さ）`});
+    const fs=F('欠きの高さ',(h1.v-rH.v)/1000,[h1,rH],{note:`左の ${h1.v} と右の ${rH.v} の差`}); const cc=C('塗装係数',c,railWhy(c,W));
+    return R([row("手摺",[fw,fh,cc]),row("右下の欠き",[mm('欠きの幅',nt),fs,cc,-1])],`（幅×高さ − 欠き）×${c}（鋼製手すり）`); }
   case "大和新倉/25": { const m=it.allText.match(/L-([\d.]+)m/); const fbT=it.allT.filter(t=>/FB30/.test(t.s)); const nfb=fbT.length+1; const L=F('延長',+m[1],it.allT.find(t=>/L-[\d.]+m/.test(t.s)),{note:`図の表記 L-${m[1]}m`});
     const pf=fbT.length?F('FB-30 の周長',0.06,fbT[0],{note:`部材の表記 ${fbT[0].s}：30×2（板の両面）`}):M('FB-30 の周長','m','FB の断面（板の両面の幅）');
     return R([row("エキスパンドメタル",[L,mV('高さ'),M('塗装係数','','エキスパンドメタルの見付面積に当てる係数（塗装係数表にエキスパンドメタルの行が無い）')]),row("FB-30",[pf,L,F('FB の本数',nfb,fbT,{note:`表記 FB30 が ${nfb-1} つ＋笠木1`,unit:'本'})])],"延長×高さ×塗装係数（入れる値）＋FB（本数は表記の数＋笠木1）"); }

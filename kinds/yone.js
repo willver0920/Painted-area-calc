@@ -421,6 +421,7 @@ function computeBld(bld,parts,vals){
     add('縁石撤去','Y方向 '+b.type,['Yi+a03','2','c'],l); }
   for(const w of onFin(W,'block')){ const l={W:w.k.W,c:w.k.n}; add('コンクリートブロック撤去','壁面 重複分',['-1','W','S30','c'],l); add('縁石撤去','壁面 重複分',['-1','W','c'],l); }
   for(const o of onFin(O,'block')) add('コンクリートブロック撤去','開口 重複分',['-1','w','a25','c'],{w:o.k.w,c:o.k.n});
+  for(const w of onFin(W,'panel')) add('アスファルト成型板撤去','壁面 重複分',['-1','W','S30','c'],{W:w.k.W,c:w.k.n});
   for(const o of onFin(O,'panel')) add('アスファルト成型板撤去','開口 重複分',['-1','w','a25','c'],{w:o.k.w,c:o.k.n});
   for(const b of B){ const l={Xi:b.k.Xi,c:b.k.n};
     if(b.fin==='panel'){ add('非断熱部防水','立上り際 '+b.type,['Xi+2*a23','a66','c'],l); add('非断熱部防水','平場 '+b.type,['Xi+2*a23','a16','c'],l); add('非断熱部防水','ドレン廻り',['D45','a15','c'],l); }
