@@ -83,7 +83,10 @@ const itemsUsing=p=>s.res.items.filter(x=>{ const q=perOf(x,p.bld); return q&&(q
 function recompute(){ if(!K.recompute) return; const v={}; for(const [id,val] of Object.entries(s.vals)) if(val!==''&&!isNaN(val)) v[id]=+val;
   try{ const g={}; s.res.items.forEach(x=>g[x.key]=x.grp); s.res.items=K.recompute(s.res,v); s.res.items.forEach(x=>{ if(x.grp==null&&g[x.key]!=null) x.grp=g[x.key]; }); }catch(e){ console.error(e); } }
 const IT=()=>s.res.items.filter(x=>!s.grp||x.grp===s.grp);
-const partsG=b=>{ const ps=partsOf(b); if(!s.grp) return ps; const u=new Set(); for(const x of IT()){ const q=perOf(x,b); if(q) for(const r of q.rows||[]) for(const id of r.uses||[]) u.add(id); } return ps.filter(p=>u.has(p.id)); };
+// 区分で絞るときは、その区分の計算に使う値と、同じ記号の拾い（仕様など、計算には入らないが記号ごとに読む値）を出す
+const headOf=p=>{ const i=String(p.key||'').indexOf('：'); return i>0?p.key.slice(0,i):null; };
+const partsG=b=>{ const ps=partsOf(b); if(!s.grp) return ps; const u=new Set(); for(const x of IT()){ const q=perOf(x,b); if(q) for(const r of q.rows||[]) for(const id of r.uses||[]) u.add(id); }
+  const hd=new Set(ps.filter(p=>u.has(p.id)).map(headOf).filter(Boolean)); return ps.filter(p=>u.has(p.id)||hd.has(headOf(p))); };
 const remain=b=>partsG(b).filter(needs).length;
 const pageInfo=n=>(s.res.pages||[]).find(p=>p.no===n)||{no:n,cat:''};
 const pgName=n=>{ const p=pageInfo(n); return `${p.cat||'図面'}${p.dwg?' '+p.dwg:''}（p.${n}）`; };
@@ -102,10 +105,38 @@ function spots(){
       const page=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0], on=boxes.filter(b=>b.page===page);
       sp={k,page,boxes,pages:Object.keys(cnt).map(Number),box:[Math.min(...on.map(b=>b.box[0])),Math.min(...on.map(b=>b.box[1])),Math.max(...on.map(b=>b.box[2])),Math.max(...on.map(b=>b.box[3]))],label:((p.src||[])[0]||{}).label||'',parts:[]}; m.set(k,sp); }
     sp.parts.push(p); }
+  // 同じものの幅と高さ、仕上げと塗装範囲は、1つの拾いにまとめて並べて出す
+  const par=new Map(), uf=new Map(), find=k=>{ while(uf.get(k)!==k) k=uf.get(k); return k; };
+  for(const sp of m.values()){ uf.set(sp.k,sp.k); for(const p of sp.parts){ const q=pairOf(p.name); if(!q) continue; const pk=p.bld+'|'+q.kind+'|'+q.pre+'|'+sp.page; if(!par.has(pk)) par.set(pk,new Map()); par.get(pk).set(q.r,sp.k); } }
+  for(const g of par.values()) if(g.size>1){ const ks=[...g.values()]; for(const k of ks.slice(1)){ const a=find(ks[0]), b=find(k); if(a!==b) uf.set(b,a); } }
+  for(const sp of [...m.values()]){ const r=find(sp.k); if(r===sp.k) continue; const t=m.get(r);
+    for(const b of sp.boxes) if(!t.boxes.some(x=>x.page===b.page&&bkey(x.page,x.box)===bkey(b.page,b.box))) t.boxes.push(b);
+    t.parts.push(...sp.parts); t.pages=[...new Set([...t.pages,...sp.pages])]; t.pair=true; m.delete(sp.k); }
+  for(const sp of m.values()) if(sp.pair){ const on=sp.boxes.filter(b=>b.page===sp.page);
+    sp.box=[Math.min(...on.map(b=>b.box[0])),Math.min(...on.map(b=>b.box[1])),Math.max(...on.map(b=>b.box[2])),Math.max(...on.map(b=>b.box[3]))];
+    const rk=p=>{ const q=pairOf(p.name); return q?q.r:9; }; sp.parts.sort((a,b)=>rk(a)-rk(b)); }
   const list=[...m.values()].sort((a,b)=>a.page-b.page||a.box[1]-b.box[1]||a.box[0]-b.box[0]);
   list.forEach((sp,i)=>sp.no=i+1);
   SPC={s,res:s.res,grp:s.grp,list}; return list;
 }
+// 幅と高さ／仕上げ（仕様）と塗装範囲の組。pre＝名前の前の部分、r＝並べる順
+function pairOf(n){ let m=String(n).match(/^(.*?)(?:の)?(幅|高さ)$/); if(m) return {kind:'wh',pre:m[1].replace(/[\s：]+$/,''),r:m[2]==='幅'?0:1};
+  m=String(n).match(/^(.*?)(仕様|塗装範囲)$/); if(m) return {kind:'sp',pre:m[1].replace(/[\s：]+$/,''),r:m[2]==='仕様'?0:1}; return null; }
+// 拾いの名前：同じものの値は「SD-1 鋼製片開き扉 幅・高さ」のように頭をそろえる
+function spotPre(sp){ const ns=groupsOf(sp).map(x=>x.name); if(ns.length<2) return '';
+  let i=0; while(i<ns[0].length&&ns.every(n=>n[i]===ns[0][i])) i++;
+  const pre=ns[0].slice(0,i), cut=Math.max(pre.lastIndexOf(' '),pre.lastIndexOf('：'),pre.lastIndexOf('の'));
+  return cut>=0&&ns.every(n=>n.length>cut+1)?pre.slice(0,cut+1):''; }
+function spotName(sp){ const ns=groupsOf(sp).map(x=>x.name), pre=spotPre(sp); return pre?pre+ns.map(n=>n.slice(pre.length)).join('・'):ns.join('・'); }
+const subName=(sp,x)=>x.name.slice(spotPre(sp).length);
+const spotVal=sp=>{ const g=groupsOf(sp);
+  if(g.length===1) return uniform(g[0].parts)?`${esc(fv(valOf(g[0].parts[0]),g[0].unit))}<small>${esc(g[0].unit||'')}</small>`:'<small>棟で異なる</small>';
+  if(side(sp)&&g.every(x=>uniform(x.parts))){ const wh=g.length===2&&g[0].unit===g[1].unit&&/幅/.test(subName(sp,g[0]))&&/高さ/.test(subName(sp,g[1]));
+    const tx=x=>{ const q=pairOf(x.name), p=x.parts[0], lb=((p.src||[])[0]||{}).label; return q&&q.kind==='sp'&&q.r===1&&lb&&!changed(p)?lb:fv(valOf(p),x.unit); };
+    return wh?g.map(x=>esc(tx(x))).join(' × ')+`<small>${esc(g[0].unit||'')}</small>`:g.map(x=>esc(tx(x))+(x.unit&&tx(x)===fv(valOf(x.parts[0]),x.unit)?`<small>${esc(x.unit)}</small>`:'')).join('・'); }
+  return `<small>${g.length}項目</small>`; };
+// 横に並べて出す拾い：幅と高さなどの組、または同じ場所から拾った同じものの値（2〜3）
+const side=sp=>{ const n=groupsOf(sp).length; return n>1&&n<=3&&(sp.pair||spotPre(sp)!==''); };
 const spotOf=k=>spots().find(sp=>sp.k===k);
 const spotsOfPart=p=>spots().filter(sp=>sp.parts.includes(p));
 // 同じ場所から取った値を、名前ごとにまとめる
@@ -156,11 +187,10 @@ function list(){
   fixSel(); const ls=document.getElementById('ls'), vs=visSpots();
   if(!vs.length){ ls.innerHTML='<p class="note2" style="padding:12px">図面から拾った値はありません</p>'; return; }
   const pages=[...new Set(vs.map(sp=>sp.page))];
-  ls.innerHTML=pages.map(pg=>`<h4>${esc(pgName(pg))}</h4>`+vs.filter(sp=>sp.page===pg).map(sp=>{ const g=groupsOf(sp), c=HOW[g[0].how][1];
-    const val=g.length===1?(uniform(g[0].parts)?`${esc(fv(valOf(g[0].parts[0]),g[0].unit))}<small>${esc(g[0].unit||'')}</small>`:'<small>棟で異なる</small>'):`<small>${g.length}項目</small>`;
+  ls.innerHTML=pages.map(pg=>`<h4>${esc(pgName(pg))}</h4>`+vs.filter(sp=>sp.page===pg).map(sp=>{ const g=groupsOf(sp), c=HOW[g[0].how][1], val=spotVal(sp), nm=spotName(sp);
     const ch=sp.parts.some(changed);
     const bl=[...new Set(sp.parts.map(p=>p.bld))], bt=s.f2==='*'&&bl.length===1&&s.res.blds.length>1?`<small class="bt">${esc(bl[0])}</small>`:'';
-    return `<button class="row pkr ${sp.k===s.sp?'cur':''}" data-s="${esc(sp.k)}"><span class="sn" style="background:${c}">${sp.no}</span><span class="nm" title="${esc(g.map(x=>x.name).join('・'))}">${esc(g.map(x=>x.name).join('・'))}${bt}</span><span class="q ${ch?'chq':''}">${val}</span></button>`; }).join('')).join('');
+    return `<button class="row pkr ${sp.k===s.sp?'cur':''}" data-s="${esc(sp.k)}"><span class="sn" style="background:${c}">${sp.no}</span><span class="nm" title="${esc(nm)}">${esc(nm)}${bt}</span><span class="q ${ch?'chq':''}">${val}</span></button>`; }).join('')).join('');
   ls.querySelectorAll('.row').forEach(b=>b.onclick=()=>{ s.sp=b.dataset.s; mark(); show(true); });
 }
 function mark(){ document.querySelectorAll('#ls .row').forEach(b=>{ const on=b.dataset.s===s.sp; b.classList.toggle('cur',on); if(on) b.scrollIntoView({block:'nearest'}); }); }
@@ -171,7 +201,7 @@ function bar(sp){
   const vb=document.getElementById('vb');
   if(!sp){ vb.innerHTML=''; return; }
   const g=groupsOf(sp);
-  vb.innerHTML=`<b>No.${sp.no}　${esc(g.map(x=>x.name).join('・'))}</b>${[...new Set(g.map(x=>x.how))].map(h=>`<span class="hw" style="--c:${HOW[h][1]};--b:${HOW[h][2]}">${HOW[h][0]}</span>`).join('')}<span class="sp"></span>
+  vb.innerHTML=`<b>No.${sp.no}　${esc(spotName(sp))}</b>${[...new Set(g.map(x=>x.how))].map(h=>`<span class="hw" style="--c:${HOW[h][1]};--b:${HOW[h][2]}">${HOW[h][0]}</span>`).join('')}<span class="sp"></span>
    ${sp.pages.length>1?sp.pages.map(p=>`<button class="pgc" aria-pressed="${p===s.vpage}" data-p="${p}">${esc(pgName(p))}</button>`).join(''):`<span class="pgn">${esc(pgName(sp.page))}</span>`}
    <button class="btn sec" id="ob" title="この図面の原本を開く">原本</button>
    <button class="btn ${s.drawer?'on':''}" id="rb" aria-expanded="${s.drawer}">取得結果</button>`;
@@ -199,11 +229,13 @@ function snap(big,pg,b){
       // 線：細長い枠の中を、ほぼ端から端まで通る1本の線
       const thin=Math.min(bw,bh)<=18&&Math.max(bw,bh)>=Math.max(20,3*Math.min(bw,bh));
       if(thin){
+        // 文字の高さほどの枠（5pt 以上）で、線のほかにインクが多いものは文字（表の罫線に引かれない）
+        const tot=rowN.reduce((a,v)=>a+v,0), rest=(arr,i)=>Math.min(bw,bh)<5?0:tot-[i-2,i-1,i,i+1,i+2].reduce((a,j)=>a+(arr[j]||0),0);
         if(bh>=bw){ let c=0; for(let x=1;x<W;x++) if(colN[x]>colN[c]) c=x;
-          if(colN[c]>=0.4*bh*SC){ let a=-1,z=-1; for(let y=0;y<H;y++) if(dark[y*W+c]){ if(a<0)a=y; z=y; }
+          if(colN[c]>=0.4*bh*SC&&rest(colN,c)<colN[c]){ let a=-1,z=-1; for(let y=0;y<H;y++) if(dark[y*W+c]){ if(a<0)a=y; z=y; }
             const x=P(X0+c+0.5); out={t:'line',seg:[x,P(Y0+a),x,P(Y0+z+1)],b:[x-1,P(Y0+a),x+1,P(Y0+z+1)]}; } }
         else { let r=0; for(let y=1;y<H;y++) if(rowN[y]>rowN[r]) r=y;
-          if(rowN[r]>=0.4*bw*SC){ let a=-1,z=-1; for(let x=0;x<W;x++) if(dark[r*W+x]){ if(a<0)a=x; z=x; }
+          if(rowN[r]>=0.4*bw*SC&&rest(rowN,r)<rowN[r]){ let a=-1,z=-1; for(let x=0;x<W;x++) if(dark[r*W+x]){ if(a<0)a=x; z=x; }
             const y=P(Y0+r+0.5); out={t:'line',seg:[P(X0+a),y,P(X0+z+1),y],b:[P(X0+a),y-1,P(X0+z+1),y+1]}; } }
       }
       if(out.t==='text'&&Math.min(bw,bh)>=24){
@@ -253,13 +285,36 @@ async function stage(sp){
   stg.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 ${c.width} ${c.height}" preserveAspectRatio="none" aria-hidden="true">${overlay(list,x0,y0,SC,1/k)}</svg>`);
   stg.onclick=()=>sheet(pg,visSpots().filter(o=>o.pages.includes(pg)),sp.k);
 }
+// 幅・高さなどの組は、1枚の札に値を横に並べる
+// 幅×高さの組には、開口面積と、同じ記号に塗装係数があれば1か所の塗装面積を添える（計算は見積の計算と同じ：W×H×係数×塗装範囲、小数2位で丸め）
+function areaLine(sp,g){
+  if(g.length!==2||g[0].unit!=='m'||g[1].unit!=='m'||!/幅/.test(subName(sp,g[0]))||!/高さ/.test(subName(sp,g[1]))) return '';
+  const r2=v=>Math.round(v*100)/100, num=v=>v===''||v==null||isNaN(v)?null:+v;
+  const out=new Map();
+  for(const w of g[0].parts){ const h=g[1].parts.find(p=>p.bld===w.bld); if(!h) continue;
+    const W=num(valOf(w)), H=num(valOf(h)); if(W==null||H==null) continue;
+    const hd=headOf(w), fit=k=>hd?s.res.parts.find(p=>p.bld===w.bld&&p.key===hd+'：'+k):null, cp=fit('塗装係数'), rp=fit('塗装範囲');
+    const c=cp?num(valOf(cp)):null, r=rp?num(valOf(rp)):1, A=r2(W*H);
+    let t=`開口面積　${fv(W,'m')} × ${fv(H,'m')} ＝ <b>${f2(A)}㎡</b>`;
+    if(cp&&c!=null&&r!=null) t+=`<br>1か所の塗装面積　${f2(A)} × ${c.toFixed(1)}（塗装係数）${r===1?'':' × '+r+'（片面）'} ＝ <b>${f2(r2(W*H*c*r))}㎡</b>`;
+    else if(cp||fit('1か所の面積')) t+='<br>1か所の塗装面積　塗装係数表に当てはまる行がないため、数量の確認画面で入力';
+    out.set(t,(out.get(t)||[]).concat(w.bld)); }
+  if(!out.size) return '';
+  return `<div class="pka">${[...out].map(([t,b])=>(out.size>1?`<span class="bn">${esc(b.join('、'))}</span>`:'')+`<p>${t}</p>`).join('')}</div>`; }
+function pairCard(sp,g){ const hs=[...new Set(g.map(x=>x.how))], bl=[...new Set(g.map(x=>bldsText(x.parts)))];
+  const inp=(ps,x,lab)=>`<input type="${isNaN(valOf(ps[0]))?'text':'number'}" step="any" data-ids="${esc(ps.map(p=>p.id).join('\n'))}" value="${esc(valOf(ps[0])??'')}" class="${ps.some(changed)?'chg':''}" aria-label="${esc(lab)}"><em>${esc(x.unit||'')}</em>`;
+  return `<div class="pkg"><div class="t"><b>${esc(spotName(sp))}</b>${hs.map(h=>`<span class="hw" style="--c:${HOW[h][1]};--b:${HOW[h][2]}">${HOW[h][0]}</span>`).join('')}</div>
+  <div class="pkw" style="--n:${g.length}">${g.map(x=>{ const sub=subName(sp,x);
+    return `<div><span class="sl">${esc(sub)}</span>${uniform(x.parts)?`<div class="iv">${inp(x.parts,x,x.name)}</div>`:x.parts.map(p=>`<div class="iv"><span class="bn">${esc(p.bld)}</span>${inp([p],x,p.bld+' '+x.name)}</div>`).join('')}${x.note?`<small>${esc(x.note)}</small>`:''}</div>`; }).join('')}</div>
+  ${areaLine(sp,g)}
+  ${bl.length===1&&g.every(x=>uniform(x.parts))?`<small>${esc(bl[0])}</small>`:''}</div>`; }
 function panel(sp){
   const dr=document.getElementById('dr');
   if(!sp){ dr.innerHTML=''; return; }
   const g=groupsOf(sp), its=[...new Map(sp.parts.flatMap(p=>itemsUsing(p)).map(x=>[x.key,x])).values()];
   dr.innerHTML=`<div><div class="rh"><b>図面の拾い No.${sp.no}</b><span>${esc(sp.pages.map(pgName).join('、'))}</span></div>${sp.boxes.length>1?`<p class="note2">図面の${sp.boxes.length}か所から拾っています</p>`:''}
-  ${sp.label?`<p class="note2">${esc(sp.label)}</p>`:''}
-  ${g.map(x=>{ const h=HOW[x.how], one=uniform(x.parts);
+  ${sp.label&&!sp.pair?`<p class="note2">${esc(sp.label)}</p>`:''}
+  ${side(sp)?pairCard(sp,g):g.map(x=>{ const h=HOW[x.how], one=uniform(x.parts);
     return `<div class="pkg"><div class="t"><b>${esc(x.name)}</b><span class="hw" style="--c:${h[1]};--b:${h[2]}">${h[0]}</span></div>
     ${x.note?`<small>${esc(x.note)}</small>`:''}
     ${one?`<div class="iv"><input type="${isNaN(valOf(x.parts[0]))?'text':'number'}" step="any" data-ids="${esc(x.parts.map(p=>p.id).join('\n'))}" value="${esc(valOf(x.parts[0])??'')}" class="${x.parts.some(changed)?'chg':''}" aria-label="${esc(x.name)}"><em>${esc(x.unit||'')}</em><span class="bl">${esc(bldsText(x.parts))}</span></div>`
