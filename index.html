@@ -154,7 +154,7 @@ main{flex:1;padding:14px max(2.5vw,16px);display:flex;flex-direction:column;min-
 .xl tr.est td{background:#fff;font-weight:700;border-top:2px solid var(--rule)}
 .keys{display:flex;gap:18px;font-size:13px;color:var(--sub);padding-top:8px;align-items:center}
 .keys i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;border:1px solid #D0D7DE}
-/* 4 照合 */
+/* 4 確認 */
 .res{flex:1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;min-height:0}
 .legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .legend button{border:1px solid var(--rule);background:#fff;border-radius:6px;padding:10px 12px;text-align:left;cursor:pointer}
@@ -183,7 +183,7 @@ main{flex:1;padding:14px max(2.5vw,16px);display:flex;flex-direction:column;min-
 </style>
 </head>
 <body>
-<header><img src="assets/logo.svg" alt="AITech"><span id="pj"></span><nav id="nav"></nav></header>
+<header><img src="assets/logo.svg" alt="AITech"><div class="kind" id="kind" role="group" aria-label="工種"></div><div class="kind sub" id="sub" role="group" aria-label="塗装の区分" hidden></div><span id="pj"></span><nav id="nav"></nav></header>
 <main id="main"></main>
 <style>
 /* 確認・修正 */
@@ -219,9 +219,86 @@ nav button[aria-disabled=true]{opacity:.4;cursor:not-allowed}
 .xl td.ed2{background:#FFF6EA;color:#8A4B00;font-weight:700}
 .xprog{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--sub)}
 .xprog .prog{width:220px}
+/* 工種の切り替え */
+.kind{display:flex;gap:2px;background:var(--n100);border-radius:20px;padding:3px}
+.kind button{border:0;background:none;border-radius:16px;padding:0 14px;font-size:13px;cursor:pointer;color:var(--sub);min-height:34px;white-space:nowrap}
+.kind button[aria-pressed=true]{background:#fff;color:var(--blue6);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+/* 屋根防水 */
+.tally .m i{border-color:#F0A54A}.tally .m strong{color:#D97A00}
+.tally .bld{font-size:14px;color:var(--sub);align-self:center}
+.pgc{border:1px solid var(--rule);background:#fff;border-radius:14px;font-size:12px;padding:0 10px;min-height:30px;cursor:pointer;color:var(--sub);white-space:nowrap}
+.pgc[aria-pressed=true]{background:var(--b50);border-color:var(--blue);color:var(--blue6)}
+.nofig{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;padding:40px 24px;border:2px dashed #F0A54A;border-radius:8px;background:#FFF6EA;color:#8A4B00;max-width:440px}
+.nofig b{font-size:17px}.nofig span{font-size:13px}
+.rh{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}.rh b{font-size:18px}.rh span{font-size:13px;color:var(--sub)}
+.drawer h5{margin:12px 0 2px;font-size:12px;color:var(--sub);font-weight:500}
+.ed.rv2{grid-template-columns:24px 1fr auto auto;align-items:center}
+.ed.rv2 .nm{display:flex;flex-direction:column;min-width:0}.ed.rv2 .nm span{font-size:13px;color:var(--ink)}.ed.rv2 .nm small{font-size:11px;color:var(--mute);line-height:1.3}
+.ed.rv2 input{width:86px;text-align:right;font-size:14px;min-height:32px;padding:2px 6px}.ed.rv2 em{font-style:normal;font-size:12px;color:var(--sub);min-width:22px}
+.ed.rv2 b.nb{background:var(--n100);color:var(--mute)}
+.ed.rv2.man{background:#FFF6EA;margin:0 -8px;padding:6px 8px;border-radius:4px}.ed.rv2.man>b{background:#D97A00}.ed.rv2.man .nm small{color:#8A4B00}
+.ed.rv2 input.need{border:2px solid #D97A00}
+.ed.rv2 .sh{grid-column:2/-1;font-size:11px;color:#8A4B00}
+.tg{font-size:11px;border-radius:10px;padding:0 7px;background:var(--b50);color:var(--blue6);border:1px solid var(--b100);white-space:nowrap}
+.tg.td{background:#E6F6F3;color:var(--tealTx);border-color:#9FDCD1}.tg.tm{background:#FFF1DE;color:#8A4B00;border-color:#F0A54A}
+.rc{font-size:12px;border-top:1px solid var(--n100)}
+.rc>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 54px;gap:6px;padding:4px 0;border-bottom:1px solid var(--n100);align-items:start}
+.rc .l{color:var(--sub)}.rc .e{font-variant-numeric:tabular-nums}.rc .e small{display:block;color:var(--mute);font-size:10.5px}
+.rc .o{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}.rc .neg .o{color:#8A4B00}
+.rc .q{font-style:normal;color:#D97A00;font-weight:700}
+.note2{font-size:13px;color:var(--sub)}
+/* 図面横断の拾い（pick.js） */
+.pktop{display:flex;align-items:center;gap:14px;margin:0 0 10px;font-size:14px;color:var(--sub)}
+.pktop select{font:inherit;font-size:14px;border:1px solid var(--rule);border-radius:4px;padding:4px 8px;min-height:34px;background:#fff}
+.pktop .sp,.pkhow .sp{flex:1}.pkc b{font-size:20px;color:#D97A00;margin-right:4px}
+.pkhow{display:flex;gap:18px;align-items:center;font-size:13px;color:var(--sub);margin:-6px 0 12px;flex-wrap:wrap}
+.pkhow i,.list h4 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}.pkhow b{color:var(--ink);font-size:15px}
+.rv:has(.pkr){grid-template-columns:350px minmax(0,1fr)}.row.pkr .sn{flex:none;min-width:24px;height:20px;border-radius:10px;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.row.pkr .bt{margin-left:6px;font-size:11px;color:var(--mute)}.vbar .pgn{font-size:12px;color:var(--sub);white-space:nowrap}
+.stage .box.dim{opacity:.75}
+.pkg{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;margin:10px 0}
+.pkg .t{display:flex;align-items:center;gap:8px}.pkg .t b{flex:1;font-size:14px}
+.pkg small{display:block;font-size:12px;color:var(--sub);margin:4px 0 6px}
+.pkg .iv{display:flex;align-items:center;gap:8px;margin-top:6px}
+.pkg .iv input{width:110px;font:inherit;font-size:15px;text-align:right;border:1px solid var(--rule);border-radius:4px;padding:5px 8px}
+.pkg .iv input.chg,.xl input.chg{border-color:#D97A00;background:#FFF6EA;color:#8A4B00;font-weight:700}
+.pkg .iv em{font-style:normal;font-size:12px;color:var(--sub)}.pkg .iv .bl{font-size:12px;color:var(--sub);flex:1}.pkg .iv .bn{font-size:12px;color:var(--sub);width:120px}
+.x3{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:16px}.x3.one{grid-template-columns:minmax(0,1fr)}
+.xd{border:1px solid var(--rule);border-radius:6px;background:#fff;overflow:auto;padding:14px 18px}
+.xd h5{margin:14px 0 4px;font-size:12px;color:var(--sub);font-weight:500}
+.xl tr.sec td{background:var(--n50);font-weight:700;color:var(--sub)}
+.xl td.nmc{max-width:320px;overflow:hidden;text-overflow:ellipsis;position:sticky;left:0;background:#fff;z-index:1}.xl th:first-child{position:sticky;left:0;z-index:2}.xd .rh{flex-wrap:wrap;row-gap:4px}.xd .rh span{white-space:nowrap}
+.xl td.cell{cursor:pointer}.xl td.cell:hover{background:var(--b50)}.xl td.sel{outline:2px solid var(--blue);outline-offset:-2px;background:var(--b50)}
+.xl td.ngc{color:#C8323C}.xl td.wait{color:#C8323C;font-size:12px;background:#FDECEE}.xl small.wt{display:block;font-size:10.5px;color:#C8323C;font-weight:400}
+.xl td.wr{white-space:normal;min-width:260px;font-size:12px;color:var(--sub)}
+.xl input.vin{width:90px;font:inherit;text-align:right;border:1px solid var(--rule);border-radius:4px;padding:3px 6px}
+.sheet.orig .b{overflow:auto}
+.kind.sub{margin-left:8px}.kind.sub[hidden]{display:none}.nofig.calm{border-color:var(--rule);background:var(--n50);color:var(--sub)}
+.rv .row.pkr{gap:8px;min-height:40px}.row.pkr .kd{flex:none}.row.pkr .nm{flex:1;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.pkr .q{font-size:13px;font-variant-numeric:tabular-nums;color:var(--sub);flex:none}.row.pkr .q small{font-size:10.5px;margin-left:2px}
+.chq{color:#8A4B00!important;font-weight:700}
+.kd{flex:none;font-size:10.5px;border-radius:9px;padding:0 6px;border:1px solid var(--rule);color:var(--sub);background:#fff;white-space:nowrap}
+.kd-pick{border-color:var(--b300);color:var(--blue6);background:var(--b50)}.kd-calc{border-color:#C7CFD7;color:var(--sub)}.kd-same{border-color:#9FDCD1;color:var(--tealTx);background:#E6F6F3}
+.hw{font-size:11px;border-radius:10px;padding:0 7px;white-space:nowrap;color:var(--c);background:var(--b);border:1px solid var(--c)}
+.pkp{display:grid;grid-template-columns:24px 1fr auto auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--n100)}
+.pkp>b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-size:11px}
+.pkp .nm{display:flex;flex-direction:column;min-width:0}.pkp .nm a{font-size:13px;color:var(--ink);text-decoration:none}.pkp .nm a:hover{text-decoration:underline}.pkp .nm small{font-size:11px;color:var(--mute);line-height:1.3}
+.pkp input{width:86px;text-align:right;font:inherit;font-size:14px;border:1px solid var(--rule);border-radius:4px;min-height:32px;padding:2px 6px}
+.pkp .v{font-size:14px;font-variant-numeric:tabular-nums}.pkp em{font-style:normal;font-size:12px;color:var(--sub);min-width:18px}
+.pkp.need{background:#FFF6EA;margin:0 -8px;padding:6px 8px;border-radius:4px}.pkp.need input{border:2px solid #D97A00}
+.pkrows{font-size:12px;border-top:1px solid var(--n100)}
+.pkrows>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 64px;gap:6px;padding:4px 0;border-bottom:1px solid var(--n100)}
+.pkrows .l{color:var(--sub)}.pkrows .e{font-variant-numeric:tabular-nums;word-break:break-all}.pkrows .o{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.pkuse{display:flex;flex-direction:column}.pkuse a{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--n100);font-size:13px;color:var(--blue6);text-decoration:none}.pkuse a span{color:var(--sub);font-variant-numeric:tabular-nums}
 </style>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/exceljs.min.js"></script>
+<!-- 旧 屋根防水タブ（roof.js）は使わない。屋根防水は kinds の米本・習志野 -->
+<script src="kinds/yone.js" onerror="this.remove()"></script>
+<script src="kinds/nara.js" onerror="this.remove()"></script>
+<script src="kinds/wall.js" onerror="this.remove()"></script>
+<script src="kinds/epaint.js" onerror="this.remove()"></script><script src="kinds/asaka.js" onerror="this.remove()"></script>
+<script src="pick.js"></script>
 <script>// 図面読み取りコア（ブラウザ・Node共通）。pdf.jsのドキュメントを受け取り、ルールだけで読み取る。
 (function(root){
 const R={};
@@ -459,6 +536,7 @@ const COEFS=[['玄関プレスドア',3.0],['片開きフラッシュドア',2.9
   ['両開きフラッシュドア',2.6],['額入り両開きフラッシュドア',2.2],['両開きフラッシュドア（ガラリ付）',3.0],['ガラリ',4.2],['シャッター',3.7]];
 const IND='個別計算（1か所の面積を入力）';
 const WHY={guess:'係数表にない形',spec:'仕様の不一致',ind:'個別計算'};
+let MODE='paint';
 let doc=null, PAGES=[], D=[], thumbs=[], crops={}, step=-1, cur=0, xt='3', drawerOpen=true, written=false;
 const nav=document.getElementById('nav'), main=document.getElementById('main');
 const need=()=>D.filter(d=>d.st!=='ok'&&!d.ok).length;
@@ -468,7 +546,8 @@ function drawNav(){ const lock=false;
 function go(i){ step=i; drawNav(); [s1,s2,s3][i](); }
 
 /* ---------- 開始 ---------- */
-function start(msg){
+function start(msg){ uStart('paint',msg); }
+function start0(msg){
   main.innerHTML=`<div class="start"><label class="drop" id="dp"><svg width="56" height="64" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="#fff" stroke="#0050A2" stroke-width="2"/><path d="M26 2v10h10" fill="none" stroke="#0050A2" stroke-width="2"/><text x="20" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="#0050A2">PDF</text></svg>
   <span class="btn">設計図書PDFを選択</span><input type="file" accept="application/pdf" id="fi" hidden>${msg?`<span class="err">${esc(msg)}</span>`:''}</label></div>`;
   const fi=document.getElementById('fi'), dp=document.getElementById('dp');
@@ -546,7 +625,7 @@ function counts(){ const n=D.filter(d=>d.st!=='ok').length, rem=need(), ok=D.fil
   const gx=document.getElementById('gx'); if(gx) gx.onclick=()=>go(2); drawNav(); }
 function refreshRow(i){ const old=document.querySelector(`.row[data-i="${i}"]`); if(!old) return; old.outerHTML=rowHTML(D[i],i); const nb=document.querySelector(`.row[data-i="${i}"]`); nb.onclick=()=>show(i); nb.classList.toggle('cur',i===cur); }
 document.addEventListener('keydown',e=>{ if(document.querySelector('.modal')){ if(e.key==='Escape') document.querySelector('.modal').remove(); return; }
-  if(step!==1||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if(MODE!=='paint'||ACT.paint!=='asaka'||step!==1||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if(e.key==='ArrowDown'){e.preventDefault();show(Math.min(cur+1,D.length-1));} if(e.key==='ArrowUp'){e.preventDefault();show(Math.max(cur-1,0));} });
 function overlay(d,ox,oy,s,r){
   return KEYS.map((k,j)=>{ const bs=[].concat(d.boxes[k]||[]).filter(Boolean); return bs.map((b,m)=>{ const x=(b.x0-ox)*s,y=(b.y0-oy)*s,w=(b.x1-b.x0)*s,h=(b.y1-b.y0)*s;
@@ -610,7 +689,7 @@ async function sheet(no,d){
   const sb=m.querySelector('#sb'); sb.appendChild(c);
   if(d){ const b=d.cell; sb.insertAdjacentHTML('beforeend',`<svg width="${vp0.width*s}" height="${vp0.height*s}"><rect x="${b.x0*s}" y="${b.y0*s}" width="${(b.x1-b.x0)*s}" height="${(b.y1-b.y0)*s}" fill="rgba(0,80,162,.06)" stroke="#0050A2" stroke-width="3"/>${overlay(d,0,0,s,9)}</svg>`); }
 }
-window.addEventListener('resize',()=>{ if(step===1&&D.length) show(cur,true); });
+window.addEventListener('resize',()=>{ if(MODE==='paint'&&ACT.paint==='asaka'&&step===1&&D.length) show(cur,true); });
 
 /* ---------- 3 Excel転記 ---------- */
 const nm=d=>d.name.replace(/（.*）/,'');
@@ -705,6 +784,298 @@ async function download(){
   window.__xlsx=buf;
   try{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`数量調書_転記_${stamp}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000); }catch(e){ console.error(e); }
 }
+/* ================= 屋根防水（屋根伏図＋部分詳細図） ================= */
+const RF={doc:null,pages:[],thumbs:[],P:{},V:{},ai:{},items:[],step:-1,cur:0,bld:'',plan:null,written:false,drawer:true,vpage:null,xt:'c',cache:new Map()};
+const RSTEPS=['図面','読み取り・確認','Excel転記'];
+const KTAG={plan:'伏図',look:'伏図',cnt:'伏図の表',spec:'特記仕様書',det:'詳細図',man:'図面にない'};
+const DEFI=id=>ROOF.DEF.find(d=>d.id===id);
+const kindEl=document.getElementById('kind');
+const PU=window.PICKUI({main,nav,esc,renderCanvas,tick,fail:msg=>uStart(MODE,msg)});
+const KORDER=['yone','nara','wall','epaint'];
+function kindList(){ return [['paint','塗装'],['wall','外壁'],['roof','屋根防水']]; }
+function drawKind(){ const se=document.getElementById('sub'); se.hidden=MODE!=='paint';
+  se.innerHTML=['建具','鉄部'].map(g=>`<button aria-pressed="${SUB===g}" data-g="${g}">${g}塗装</button>`).join('');
+  se.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(SUB===b.dataset.g) return; SUB=b.dataset.g; const md=document.querySelector('.modal'); if(md) md.remove(); drawKind(); showAct(); });
+  kindEl.innerHTML=kindList().map(([k,l])=>`<button aria-pressed="${MODE===k}" data-k="${k}">${l}</button>`).join('');
+  kindEl.querySelectorAll('button').forEach(b=>b.onclick=()=>setMode(b.dataset.k)); }
+// 工種ごとに、いま表示している案件（読み込んだPDFで決まる）
+var ACT={paint:null,wall:null,roof:null}, SUB='建具', ASAKA_FILE=null;
+const MLABEL={paint:'塗装',wall:'外壁',roof:'屋根防水'};
+const MHINT={paint:'鉄部等塗装図・建具表・数量表を含む設計図（朝霞膝折他3団地、江戸川台）',wall:'平面図・立面図・矩計図・平面詳細図を含む設計図（江戸川台）',roof:'屋根伏図・部分詳細図・集計表を含む設計図（米本、習志野）'};
+function setMode(m){ const md=document.querySelector('.modal'); if(md) md.remove();
+  if(m===MODE){ nav.innerHTML=''; uStart(m); return; }   // 同じボタンをもう一度押すと、別のPDFを読み込む画面
+  MODE=m; drawKind(); showAct(); }
+function showAct(){ const a=ACT[MODE];
+  if(!a){ nav.innerHTML=''; uStart(MODE); return; }
+  PU.enter(a,MODE==='paint'?SUB:null); }
+// 読み込んだPDFの文字から案件を見分ける
+async function detect(mode,file){
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise; let t='';
+  for(let n=1;n<=Math.min(doc.numPages,4);n++){ const c=await (await doc.getPage(n)).getTextContent(); t+=c.items.map(i=>i.str).join(''); }
+  doc.destroy();
+  const has=k=>t.includes(k);
+  if(mode==='paint'){ if(has('朝霞')||has('膝折')) return 'asaka'; if(has('江戸川台')) return 'epaint'; }
+  if(mode==='wall'){ if(has('江戸川台')) return 'wall'; }
+  if(mode==='roof'){ if(has('米本')) return 'yone'; if(has('習志野')||has('秋津')||t.replace(/\s/g,'').length<1000) return 'nara'; }
+  return null;
+}
+function uStart(mode,msg){
+  main.innerHTML=`<div class="start"><label class="drop" id="dp"><svg width="56" height="64" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="#fff" stroke="#0050A2" stroke-width="2"/><path d="M26 2v10h10" fill="none" stroke="#0050A2" stroke-width="2"/><text x="20" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="#0050A2">PDF</text></svg>
+  <span class="btn">${MLABEL[mode]}の設計図PDFを選択</span><span style="font-size:13px;color:var(--sub)">${MHINT[mode]}</span><span style="font-size:12px;color:var(--mute)">読み込んだ図面から案件を見分けて、その図面の拾いを表示します</span><input type="file" accept="application/pdf" id="fi" hidden>${msg?`<span class="err">${esc(msg)}</span>`:''}</label></div>`;
+  const fi=document.getElementById('fi'), dp=document.getElementById('dp');
+  const take=async f=>{ if(!f) return; let k=null; try{ k=await detect(mode,f); }catch(e){ console.error(e); }
+    if(!k){ uStart(mode,`この図面は${MLABEL[mode]}のどの案件にも当てはまりません。PDFを確かめてください`); return; }
+    ACT[mode]=k;
+    PU.load(k,f,mode==='paint'?SUB:null); };
+  fi.onchange=()=>take(fi.files[0]);
+  dp.ondragover=e=>{e.preventDefault();dp.classList.add('over');}; dp.ondragleave=()=>dp.classList.remove('over');
+  dp.ondrop=e=>{e.preventDefault();dp.classList.remove('over'); take(e.dataTransfer.files[0]);};
+}
+const rNeed=()=>RF.items.filter(x=>!x.ok).length;
+const vEmpty=v=>v==null||v===''||isNaN(v);
+const fv=(v,u)=>vEmpty(v)?'—':u==='か所'?String(v):String(+(+v).toFixed(3));
+
+/* ---------- 開始 ---------- */
+function rStart(msg){
+  main.innerHTML=`<div class="start"><label class="drop" id="dp"><svg width="56" height="64" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="#fff" stroke="#0050A2" stroke-width="2"/><path d="M26 2v10h10" fill="none" stroke="#0050A2" stroke-width="2"/><text x="20" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="#0050A2">PDF</text></svg>
+  <span class="btn">屋根防水の設計図PDFを選択</span><span style="font-size:13px;color:var(--sub)">屋根伏図・部分詳細図・特記仕様書を含む図面</span><input type="file" accept="application/pdf" id="fi" hidden>${msg?`<span class="err">${esc(msg)}</span>`:''}</label></div>`;
+  const fi=document.getElementById('fi'), dp=document.getElementById('dp');
+  fi.onchange=()=>fi.files[0]&&rRun(fi.files[0]);
+  dp.ondragover=e=>{e.preventDefault();dp.classList.add('over');}; dp.ondragleave=()=>dp.classList.remove('over');
+  dp.ondrop=e=>{e.preventDefault();dp.classList.remove('over'); const f=e.dataTransfer.files[0]; if(f) rRun(f);};
+}
+async function rRun(file){
+  main.innerHTML=`<div class="start"><div class="load"><div class="n" id="ln">0<small>/ — ページ</small></div><div class="prog"><i id="lp"></i></div></div></div>`;
+  const ln=document.getElementById('ln'), lp=document.getElementById('lp');
+  try{
+    RF.doc=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+    const N=RF.doc.numPages; RF.pages=[]; RF.thumbs=[]; RF.cache.clear();
+    for(let n=1;n<=N;n++){ const pg=await RF.doc.getPage(n);
+      RF.pages.push({T:await ZR.texts(pg),H:pg.getViewport({scale:1}).height,page:n}); RF.thumbs.push(await renderCanvas(pg,0.11));
+      ln.innerHTML=`${n}<small>/ ${N} ページ</small>`; lp.style.width=(n/N*100)+'%'; await tick(); }
+    const r=ROOF.read(RF.pages);
+    if(!r.planPage) throw new Error('撤去屋根伏図が見つかりません');
+    RF.P=r.P; RF.bld=r.bld; RF.plan=r.planPage; RF.V={}; RF.ai={};
+    for(const d of ROOF.DEF){ RF.V[d.id]=r.P[d.id].v; RF.ai[d.id]=r.P[d.id].v; }
+    RF.items=ROOF.ITEMS.map(it=>{ const u=[...ROOF.uses(it)], man=u.filter(id=>RF.ai[id]==null); return {it,du:[...ROOF.directUses(it)],man,st:man.length?'man':'ok',ok:!man.length}; });
+    RF.cur=Math.max(0,RF.items.findIndex(x=>!x.ok)); RF.written=false; rCalc();
+    window.__roof={bld:RF.bld,vals:Object.fromEntries(ROOF.DEF.map(d=>[d.id,RF.ai[d.id]])),items:RF.items.map(x=>({name:x.it.name,st:x.st,man:x.man,total:x.total}))};
+    rGo(0);
+  }catch(e){ console.error(e); rStart('読み取れませんでした：'+e.message); }
+}
+function rCalc(){ const res=ROOF.compute(RF.V); res.forEach((o,i)=>{ RF.items[i].total=o.total; RF.items[i].rows=o.rows; }); }
+function rDrawNav(){ nav.innerHTML=RSTEPS.map((s,i)=>`${i?'<i></i>':''}<button role="tab" aria-selected="${i===RF.step}" data-i="${i}"><b>${i+1}</b><span>${s}</span></button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>rGo(+b.dataset.i)); }
+function rGo(i){ RF.step=i; rDrawNav(); [r1,r2,r3][i](); }
+// 値ごとの図面上の位置
+const pagesOf=id=>{ const p=RF.P[id]; return p&&p.page&&p.boxes.length?[p.page]:[]; };
+
+/* ---------- 1 図面 ---------- */
+function r1(){
+  const used={}; for(const d of ROOF.DEF){ const p=RF.P[d.id]; if(p.page&&p.boxes.length) (used[p.page]=used[p.page]||new Set()).add(d.id); }
+  const det=Object.keys(used).filter(n=>+n!==RF.plan).length;
+  const man=ROOF.DEF.filter(d=>RF.ai[d.id]==null).length;
+  main.innerHTML=`<div class="tally"><div><strong>${RF.pages.length}</strong>ページ</div><div class="a"><i></i>屋根伏図 <strong>1</strong></div><div class="b"><i></i>詳細図・特記 <strong>${det}</strong></div>
+  <div class="m"><i></i>図面にない値 <strong>${man}</strong></div><span class="sp"></span><span class="bld">${esc(RF.bld)}</span><button class="btn" id="nx">読み取り・確認 →</button></div><div class="pdf" id="pd"></div>`;
+  const pd=document.getElementById('pd');
+  RF.pages.forEach((p,i)=>{ const on=used[p.page]; const el=document.createElement('div'); el.className='pg'+(p.page===RF.plan?' on':on?' on q':'');
+    el.title=`p.${p.page} ${p.cat}${p.no||''}${on?`（${on.size}値）`:''}`;
+    const c=document.createElement('canvas'); c.width=RF.thumbs[i].width; c.height=RF.thumbs[i].height; c.getContext('2d').drawImage(RF.thumbs[i],0,0); el.appendChild(c);
+    el.onclick=()=>rSheet(p.page,on?[...on].map(id=>({id,n:''})):[]); pd.appendChild(el); });
+  document.getElementById('nx').onclick=()=>rGo(1);
+}
+
+/* ---------- 2 読み取り・確認 ---------- */
+const SECS=['仮設','撤去','左官','防水','金属・その他'];
+function rRow(x,i){ const lab=x.st==='man'?(x.ok?'確認済み':'図面にない値'):'';
+  return `<button class="row ${x.st==='man'?(x.ok?'done':'ng'):''}" data-i="${i}"><b style="min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.it.name)}</b>${lab?`<i>${x.ok?'✓ ':''}${lab}</i>`:`<span style="flex:none;text-align:right">${f2(x.total)} ${esc(x.it.unit)}</span>`}</button>`; }
+function r2(){
+  main.innerHTML=`<div class="rv"><div class="list" id="ls"><div class="cnt" id="ct"></div>
+  ${SECS.map(s=>`<h4>${s}</h4>`+RF.items.map((x,i)=>[x,i]).filter(([x])=>x.it.sec===s).map(([x,i])=>rRow(x,i)).join('')).join('')}</div>
+  <div class="view"><div class="vbar" id="vb"></div><div class="vbody"><div class="canvasbox" id="cb"><div class="stage" id="st" title="クリックで図面全体"></div></div><div class="drawer ${RF.drawer?'open':''}" id="dr"></div></div></div></div>`;
+  main.querySelectorAll('.row').forEach(b=>b.onclick=()=>rShow(+b.dataset.i));
+  rCounts(); rShow(RF.cur);
+}
+function rCounts(){ const el=document.getElementById('ct'); if(!el) return; const rem=rNeed(), ok=RF.items.filter(x=>x.ok).length;
+  el.innerHTML=`<span><b>${ok}</b>確認済</span><span class="o"><b>${rem}</b>要確認</span><button class="btn ${rem===0?'':'sec'}" id="gx" style="margin-left:auto;min-height:34px;padding:0 12px;white-space:nowrap">Excel転記 →</button>`;
+  document.getElementById('gx').onclick=()=>rGo(2); }
+function rRefresh(){ document.querySelectorAll('#ls .row').forEach(o=>{ const i=+o.dataset.i; o.outerHTML=rRow(RF.items[i],i); });
+  document.querySelectorAll('#ls .row').forEach(b=>{ b.onclick=()=>rShow(+b.dataset.i); b.classList.toggle('cur',+b.dataset.i===RF.cur); }); rCounts(); }
+// 項目で使う値の番号（図面に位置があるものだけ番号を振る）
+function marks(x){ let n=0; const ids=[...x.du].sort((a,b)=>(RF.ai[b]==null)-(RF.ai[a]==null)); return ids.map(id=>({id,n:pagesOf(id).length?++n:''})); }
+function rBar(x){
+  const pages=[...new Set(x.du.flatMap(pagesOf))];
+  const left=x.man.filter(id=>vEmpty(RF.V[id])).length;
+  const w=x.st==='man'?(x.ok?'✓ 確認済み':left?`図面にない値 あと${left}つ`:'入力済み・確認待ち'):'図面から取得';
+  document.getElementById('vb').innerHTML=`<b>${esc(x.it.name)}</b><span>${esc(x.it.sec)}</span><span class="why ${x.ok?(x.st==='man'?'done':'ok'):''}">${w}</span><span class="sp"></span>
+   ${pages.map(p=>`<button class="pgc" aria-pressed="${p===RF.vpage}" data-p="${p}">${esc(pgName(p))}</button>`).join('')}
+   <button class="btn ${RF.drawer?'on':''}" id="rb" aria-expanded="${RF.drawer}">取得結果</button>`;
+  document.querySelectorAll('#vb .pgc').forEach(b=>b.onclick=()=>{ RF.vpage=+b.dataset.p; rBar(x); rStage(x); });
+  document.getElementById('rb').onclick=()=>{ RF.drawer=!RF.drawer; document.getElementById('dr').classList.toggle('open',RF.drawer); rBar(x); setTimeout(()=>rStage(x),270); };
+}
+const pgName=n=>{ const p=RF.pages[n-1]; return p.cat==='部分詳細図'?`部分詳細図${p.no}`:p.cat==='撤去・改修屋根伏図'?'屋根伏図':p.cat; };
+function rShow(i,keep){
+  RF.cur=i; const x=RF.items[i];
+  const pages=[...new Set(x.du.flatMap(pagesOf))];
+  if(!keep||!pages.includes(RF.vpage)){ const cnt={}; x.du.forEach(id=>pagesOf(id).forEach(p=>cnt[p]=(cnt[p]||0)+1)); RF.vpage=pages.sort((a,b)=>(b===RF.plan)-(a===RF.plan)||cnt[b]-cnt[a])[0]||null; }
+  rBar(x); rStage(x); if(!keep) rPanel(x);
+  document.querySelectorAll('#ls .row').forEach(b=>{ const on=+b.dataset.i===RF.cur; b.classList.toggle('cur',on); if(on) b.scrollIntoView({block:'nearest'}); });
+}
+async function bigPage(n){ if(RF.cache.has(n)) return RF.cache.get(n); const c=await renderCanvas(await RF.doc.getPage(n),3); RF.cache.set(n,c); if(RF.cache.size>4) RF.cache.delete(RF.cache.keys().next().value); return c; }
+function rOverlay(list,ox,oy,s,r){
+  return list.map(({b,n})=>{ const x=(b.x0-ox)*s-2,y=(b.y0-oy)*s-2,w=(b.x1-b.x0)*s+4,h=(b.y1-b.y0)*s+4;
+    return `<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>${n!==''?`<g class="mk"><circle cx="${x+w+r*0.7}" cy="${y-r*0.5}" r="${r}"/><text x="${x+w+r*0.7}" y="${y-r*0.5}" style="font-size:${r*1.15}px">${n}</text></g>`:''}`; }).join(''); }
+let stageTok=0;
+async function rStage(x){
+  const st=document.getElementById('st'), cb=document.getElementById('cb'); if(!st) return; const tok=++stageTok;
+  const pg=RF.vpage;
+  if(!pg){ st.style.width='auto'; st.style.height='auto'; st.onclick=null;
+    st.innerHTML=`<div class="nofig"><b>この項目の値は図面にありません</b><span>${esc([...new Set(x.man.map(id=>DEFI(id).why).filter(Boolean))].join('／')||'')}</span><span>右の欄に入力してください</span></div>`; return; }
+  const list=marks(x).flatMap(({id,n})=>RF.P[id].page===pg?RF.P[id].boxes.map((b,k)=>({b,n:k?'':n})):[]);
+  let x0=Math.min(...list.map(l=>l.b.x0)), y0=Math.min(...list.map(l=>l.b.y0)), x1=Math.max(...list.map(l=>l.b.x1)), y1=Math.max(...list.map(l=>l.b.y1));
+  const pad=36, mw=320, mh=220; x0-=pad; y0-=pad; x1+=pad; y1+=pad;
+  if(x1-x0<mw){ const c=(x0+x1)/2; x0=c-mw/2; x1=c+mw/2; } if(y1-y0<mh){ const c=(y0+y1)/2; y0=c-mh/2; y1=c+mh/2; }
+  const big=await bigPage(pg); if(tok!==stageTok) return;
+  const S=3, pw=big.width/S, ph=big.height/S; x0=Math.max(0,x0); y0=Math.max(0,y0); x1=Math.min(pw,x1); y1=Math.min(ph,y1);
+  const c=document.createElement('canvas'); c.width=Math.round((x1-x0)*S); c.height=Math.round((y1-y0)*S);
+  c.getContext('2d').drawImage(big,x0*S,y0*S,c.width,c.height,0,0,c.width,c.height);
+  const box=cb.getBoundingClientRect(), k=Math.min((box.width-28)/c.width,(box.height-28)/c.height);
+  st.style.width=c.width*k+'px'; st.style.height=c.height*k+'px'; st.innerHTML=''; st.appendChild(c);
+  const r=Math.max(c.width,c.height)/38;
+  st.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 ${c.width} ${c.height}" preserveAspectRatio="none" aria-hidden="true">${rOverlay(list,x0,y0,S,r)}</svg>`);
+  st.querySelectorAll('.box').forEach(b=>b.style.strokeWidth=Math.max(c.width,c.height)/320);
+  st.onclick=()=>rSheet(pg,marks(x).filter(m=>RF.P[m.id].page===pg));
+}
+const changedV=id=>RF.ai[id]!=null&&String(RF.V[id]??'')!==String(RF.ai[id]??'');
+function rPanel(x){
+  const used=n=>RF.items.filter(y=>y.du.includes(n)).length;
+  const vals=marks(x).map(({id,n})=>{ const d=DEFI(id), p=RF.P[id], man=RF.ai[id]==null;
+    return `<div class="ed rv2 ${man?'man':''}"><b class="${n===''&&!man?'nb':''}">${man?'!':n===''?'—':n}</b><div class="nm"><span>${esc(d.n)}</span><small>${man?esc(d.why||'図面で見つからない'):esc(p.where||'')}</small></div>
+      <div class="f"><input type="number" min="0" step="any" data-id="${id}" value="${esc(RF.V[id]??'')}" class="${changedV(id)?'chg':''} ${man&&vEmpty(RF.V[id])?'need':''}" placeholder="${man?'入力':''}" aria-label="${esc(d.n)}"><em>${d.u}</em></div>
+      <span class="tg ${man?'tm':d.k==='det'||d.k==='spec'?'td':''}">${man?'図面にない':KTAG[d.k]}</span>
+      ${man&&used(id)>1?`<small class="sh">この値は${used(id)}項目で使います（入力すると全部に反映）</small>`:''}</div>`; }).join('');
+  document.getElementById('dr').innerHTML=`<div>
+    <div class="rh"><b>${esc(x.it.name)}</b><span>${esc(x.it.unit)}</span></div>
+    <h5>使う値</h5>${vals||'<p class="note2">他の項目の合計を使います</p>'}
+    <h5>計算</h5><div class="rc" id="rc"></div>
+    <div class="res2" id="rs"></div>
+    <div class="foot"><span class="note" id="nt"></span>${x.st==='man'&&x.ok?`<button class="btn sec" id="ud">確認を取り消す</button>`:''}${x.st==='man'?`<button class="btn ${x.ok?'ok':''}" id="okb">${x.ok?'✓ 確認済み':'確認'}</button>`:''}</div></div>`;
+  const dr=document.getElementById('dr');
+  dr.querySelectorAll('input[data-id]').forEach(el=>el.addEventListener('input',()=>{ const id=el.dataset.id; RF.V[id]=el.value===''?null:+el.value;
+    el.classList.toggle('chg',changedV(id)); el.classList.toggle('need',RF.ai[id]==null&&vEmpty(RF.V[id]));
+    for(const y of RF.items) if(y.st==='man'&&y.ok&&[...ROOF.uses(y.it)].includes(id)) y.ok=false;
+    rCalc(); rResult(x); rRefresh(); rBar(x); }));
+  const okb=document.getElementById('okb'); if(okb) okb.onclick=()=>rConfirm(x);
+  const ud=document.getElementById('ud'); if(ud) ud.onclick=()=>{ x.ok=false; rRefresh(); rBar(x); rPanel(x); };
+  rResult(x);
+}
+function rResult(x){
+  const V=RF.V;
+  document.getElementById('rc').innerHTML=x.rows.map(r=>{ const parts=r.f.map((e,j)=>{ const v=r.vals[j], m=ROOF.memo(e,V);
+      return `<span title="${esc(m)}">${v==null?'<em class="q">□</em>':esc(fv(v))}</span>`; }).join(' × ');
+    const memo=r.f.map(e=>ROOF.memo(e,V)).filter(Boolean).map(m=>`<small>${esc(m)}</small>`).join('');
+    return `<div class="${r.sign<0?'neg':''}"><span class="l">${esc(r.label)}</span><span class="e">${r.sign<0?'−（':''}${parts}${r.sign<0?'）':''}${memo}</span><span class="o">${r.o==null?'—':f2(r.o)}</span></div>`; }).join('');
+  document.getElementById('rs').innerHTML=`<div class="eq">合計</div><div class="r">${f2(x.total)}<small>${esc(x.it.unit)}</small></div>`;
+  const okb=document.getElementById('okb'); if(okb) okb.disabled=x.total==null;
+  const missing=x.man.filter(id=>vEmpty(V[id])).length;
+  document.getElementById('nt').textContent=x.total==null?(missing?`図面にない値があと${missing}つ`:'値が足りません'):x.du.some(changedV)?'修正あり':'';
+}
+function rConfirm(x){ if(x.total==null) return; x.ok=true; rRefresh();
+  const nx=RF.items.findIndex((y,i)=>i>RF.cur&&!y.ok), first=RF.items.findIndex(y=>!y.ok), j=nx>=0?nx:first;
+  if(j>=0) rShow(j); else { rBar(x); rPanel(x); } }
+async function rSheet(no,ms){
+  const p=RF.pages[no-1];
+  const m=document.createElement('div'); m.className='modal'; m.innerHTML=`<div class="sheet"><div class="h"><b>p.${no}</b><span>${esc(pgName(no))}　${esc(p.dwg||'')}</span><button class="btn sec" id="cl">閉じる</button></div><div class="b" id="sb"></div></div>`;
+  document.body.appendChild(m); m.onclick=e=>{ if(e.target===m) m.remove(); }; m.querySelector('#cl').onclick=()=>m.remove();
+  const pg=await RF.doc.getPage(no), vp0=pg.getViewport({scale:1}), s=Math.min((window.innerWidth-60)/vp0.width,(window.innerHeight-110)/vp0.height);
+  const c=await renderCanvas(pg,s*(window.devicePixelRatio||1)); c.style.width=vp0.width*s+'px'; c.style.height=vp0.height*s+'px';
+  const sb=m.querySelector('#sb'); sb.appendChild(c);
+  const list=ms.flatMap(({id,n})=>RF.P[id].page===no?RF.P[id].boxes.map((b,k)=>({b,n:k?'':n})):[]);
+  if(list.length) sb.insertAdjacentHTML('beforeend',`<svg width="${vp0.width*s}" height="${vp0.height*s}">${rOverlay(list,0,0,s,8)}</svg>`);
+}
+
+/* ---------- 3 Excel転記 ---------- */
+function r3(){
+  main.innerHTML=`<div class="xlbar"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="16" height="16" rx="2" fill="#007D6D"/><path d="M5 5l8 8M13 5l-8 8" stroke="#fff" stroke-width="2"/></svg><b style="font-weight:500">数量計算書.xlsx</b><span style="color:var(--sub)">${esc(RF.bld)}</span>
+  <div class="tabs">${[['c','計算書'],['s','内訳']].map(([k,l])=>`<button data-x="${k}" aria-pressed="${k===RF.xt}">${l}</button>`).join('')}</div></div>
+  <div class="xl" id="xl"></div>
+  <div class="keys"><span><i style="background:#FFF6EA"></i>確認で入力・修正した値</span><span><i style="background:#fff"></i>空欄：要確認のうち未確認</span><span class="sp"></span><span class="xprog" id="xp"></span><button class="btn" id="go">${RF.written?'もう一度転記する':'転記する'}</button>${RF.written?'<button class="btn sec" id="dl">Excelを保存</button>':''}</div>`;
+  main.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ RF.xt=b.dataset.x; r3(); });
+  document.getElementById('go').onclick=rTranscribe;
+  const dl=document.getElementById('dl'); if(dl) dl.onclick=rDownload;
+  rTable(RF.written);
+}
+const rowChanged=r=>r.f.some(e=>(e.match(/[A-Za-z]\w*/g)||[]).some(id=>DEFI(id)&&(changedV(id)||RF.ai[id]==null)));
+function rTable(filled){
+  const xl=document.getElementById('xl'), w=filled?'':'wait'; let h='';
+  if(RF.xt==='c'){
+    h=`<table><thead><tr><th>項目</th><th>名称</th><th>寸法・数1</th><th>寸法・数2</th><th>寸法・数3</th><th>寸法・数4</th><th>計</th><th>計算メモ</th></tr></thead><tbody>`+
+    RF.items.map(x=>`<tr class="est"><td colspan="6">${esc(x.it.name)}</td><td class="n">${x.ok?f2(x.total):''}</td><td>${esc(x.it.unit)}</td></tr>`+
+      x.rows.map(r=>{ if(!x.ok) return `<tr class="${w}" data-r><td></td><td>${esc(r.label)}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+        const f=[0,1,2,3].map(j=>r.f[j]==null?'<td></td>':`<td class="n">${esc(fv(r.vals[j]))}</td>`).join('');
+        return `<tr class="${w}" data-r><td></td><td>${esc(r.label)}</td>${f}<td class="n ${rowChanged(r)?'ed2':''}">${f2(r.o)}</td><td>${esc(r.f.map(e=>ROOF.memo(e,RF.V)).filter(Boolean).join('　'))}</td></tr>`; }).join('')).join('')+`</tbody></table>`;
+  } else {
+    h=`<table><thead><tr><th>区分</th><th>項目</th><th>数量</th><th>単位</th><th>状態</th></tr></thead><tbody>`+
+    RF.items.map(x=>`<tr class="${w}" data-r><td>${esc(x.it.sec)}</td><td>${esc(x.it.name)}</td><td class="n">${x.ok?f2(x.total):''}</td><td>${esc(x.it.unit)}</td><td>${x.st==='man'?(x.ok?'入力して確認':'未確認'):'図面から取得'}</td></tr>`).join('')+`</tbody></table>`;
+  }
+  xl.innerHTML=h;
+}
+async function rTranscribe(){
+  const go=document.getElementById('go'); go.disabled=true; RF.xt='c'; main.querySelectorAll('[data-x]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x==='c')); rTable(false);
+  const rows=[...document.querySelectorAll('#xl tr[data-r]')], xp=document.getElementById('xp'), xl=document.getElementById('xl');
+  xp.innerHTML=`<span id="xn">0 / ${rows.length}</span><div class="prog"><i id="xb"></i></div>`;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(let i=0;i<rows.length;i++){ rows[i].classList.remove('wait'); rows[i].classList.add('fill');
+    if(!reduce){ const r=rows[i].offsetTop-xl.clientHeight+60; if(r>xl.scrollTop) xl.scrollTop=r; }
+    document.getElementById('xn').textContent=`${i+1} / ${rows.length}`; document.getElementById('xb').style.width=((i+1)/rows.length*100)+'%';
+    if(!reduce) await new Promise(r=>setTimeout(r,30)); }
+  RF.written=true; await rDownload(); r3();
+}
+async function rDownload(){
+  const wb=new ExcelJS.Workbook(); wb.creator='AITech 図面積算AI';
+  const font={name:'Meiryo UI',size:10}, head={type:'pattern',pattern:'solid',fgColor:{argb:'FFEEF2F5'}}, edc={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF6EA'}};
+  const bd={style:'thin',color:{argb:'FFC7CFD7'}}, border={top:bd,left:bd,bottom:bd,right:bd};
+  const ws=wb.addWorksheet('計算書',{views:[{state:'frozen',ySplit:4}]});
+  ws.getCell('A1').value=`屋根防水工事　数量計算書　${RF.bld}`; ws.getCell('A1').font={...font,size:14,bold:true};
+  ws.getCell('A2').value='寸法は屋根伏図・部分詳細図、数量は伏図の表・特記仕様書より。橙色は確認で入力・修正した値。'; ws.getCell('A2').font={...font,color:{argb:'FF4E565F'}};
+  ws.getRow(4).values=['項目','名称','寸法・数1','寸法・数2','寸法・数3','寸法・数4','計','計算メモ'];
+  ws.getRow(4).eachCell(c=>{c.fill=head;c.font={...font,bold:true};c.border=border;c.alignment={horizontal:'center'};});
+  [26,34,11,11,11,11,12,48].forEach((w,i)=>ws.getColumn(i+1).width=w);
+  // 1回目：行番号を決める（他の項目の合計を参照するため）
+  let r=5; const pos={};
+  for(const x of RF.items){ pos[x.it.name]={head:r,first:r+1,last:r+x.rows.length}; r+=x.rows.length+1; }
+  for(const x of RF.items){ const p=pos[x.it.name], hr=ws.getRow(p.head);
+    hr.getCell(1).value=x.it.name; hr.getCell(8).value=x.it.unit;
+    hr.getCell(7).value=x.ok?{formula:`SUM(G${p.first}:G${p.last})`,result:x.total}:null;
+    for(let i=1;i<=8;i++){ const c=hr.getCell(i); c.font={...font,bold:true}; c.border=border; c.fill=head; } hr.getCell(7).numFmt='#,##0.00';
+    x.rows.forEach((rw,j)=>{ const rr=p.first+j, row=ws.getRow(rr); row.getCell(2).value=rw.label;
+      if(x.ok){ rw.f.forEach((e,k)=>{ const c=row.getCell(3+k); if(e.startsWith('I:')){ const q=pos[e.slice(2)]; c.value={formula:`G${q.head}`,result:rw.vals[k]}; } else c.value=rw.vals[k];
+          if((e.match(/[A-Za-z]\w*/g)||[]).some(id=>DEFI(id)&&(changedV(id)||RF.ai[id]==null))) c.fill=edc; });
+        row.getCell(7).value={formula:`${rw.sign<0?'-':''}ROUND(PRODUCT(C${rr}:F${rr}),2)`,result:rw.o};
+        row.getCell(8).value=rw.f.map(e=>ROOF.memo(e,RF.V)).filter(Boolean).join('　'); }
+      for(let i=1;i<=8;i++){ const c=row.getCell(i); c.font=font; c.border=border; if(i>=3&&i<=7) c.numFmt=i===7?'#,##0.00':'0.###'; } }); }
+  const w2=wb.addWorksheet('内訳');
+  w2.getCell('A1').value=`屋根防水工事　内訳　${RF.bld}`; w2.getCell('A1').font={...font,size:14,bold:true};
+  w2.getRow(3).values=['区分','項目','数量','単位','状態']; w2.getRow(3).eachCell(c=>{c.fill=head;c.font={...font,bold:true};c.border=border;});
+  [12,30,12,8,16].forEach((w,i)=>w2.getColumn(i+1).width=w);
+  RF.items.forEach((x,i)=>{ const row=w2.getRow(4+i); row.values=[x.it.sec,x.it.name,x.ok?{formula:`'計算書'!G${pos[x.it.name].head}`,result:x.total}:null,x.it.unit,x.st==='man'?(x.ok?'入力して確認':'未確認'):'図面から取得'];
+    row.eachCell({includeEmpty:true},(c,k)=>{ if(k<=5){ c.font=font; c.border=border; } }); row.getCell(3).numFmt='#,##0.00'; });
+  const w3=wb.addWorksheet('読み取り記録');
+  w3.getRow(1).values=['値','出どころ','図面の場所','ページ','読み取り値','確定値','単位','使う項目数'];
+  w3.getRow(1).eachCell(c=>{c.fill=head;c.font={...font,bold:true};c.border=border;});
+  ROOF.DEF.forEach((d,i)=>{ const p=RF.P[d.id], man=RF.ai[d.id]==null; const row=w3.getRow(i+2);
+    row.values=[d.n,man?'図面にない':KTAG[d.k],man?(d.why||'図面で見つからない'):p.where,p.page||'',RF.ai[d.id],vEmpty(RF.V[d.id])?null:+RF.V[d.id],d.u,RF.items.filter(x=>x.du.includes(d.id)).length];
+    row.eachCell({includeEmpty:true},(c,k)=>{ if(k<=8){ c.font=font; c.border=border; } }); if(man||changedV(d.id)) row.getCell(6).fill=edc; });
+  [30,12,46,6,10,10,6,10].forEach((w,i)=>w3.getColumn(i+1).width=w);
+  const buf=await wb.xlsx.writeBuffer(), blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const t=new Date(), stamp=`${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}`;
+  window.__xlsx=buf;
+  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`屋根防水_数量計算書_${stamp}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000); }catch(e){ console.error(e); }
+}
+document.addEventListener('keydown',e=>{ if(MODE!=='roof'||RF.step!==1||document.querySelector('.modal')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if(e.key==='ArrowDown'){e.preventDefault();rShow(Math.min(RF.cur+1,RF.items.length-1));} if(e.key==='ArrowUp'){e.preventDefault();rShow(Math.max(RF.cur-1,0));} });
+window.addEventListener('resize',()=>{ if(MODE==='roof'&&RF.step===1&&RF.items.length) rShow(RF.cur,true); });
+drawKind();
 start();
 }
 </script>
